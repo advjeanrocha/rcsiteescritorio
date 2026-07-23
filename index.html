@@ -91,10 +91,11 @@
   }
   @media(max-height:820px){.scrollhint{display:none!important}}
   @media(max-width:900px){
-    .heroGrid{grid-template-columns:1fr!important;gap:48px!important;text-align:center}
+    .heroGrid{grid-template-columns:1fr!important;gap:0!important;text-align:center}
     .heroGrid>div:first-child{display:flex;flex-direction:column;align-items:center}
     .heroGrid p,.heroGrid h1{max-width:100%!important}
     .heroGrid .heroBtns{justify-content:center!important}
+    .heroPortrait{display:none!important}
     .sobreGrid{grid-template-columns:1fr!important;gap:36px!important}
     .contactGrid{grid-template-columns:1fr!important}
     .contactGrid>div:last-child{min-height:320px!important}
@@ -107,8 +108,6 @@
     .areacard{padding:30px 24px!important}
     .faqitem{padding:20px 20px!important}
     h1[data-reveal]{letter-spacing:normal}
-    .heroRingA{inset:-10px!important}
-    .heroRingB{inset:-18px!important}
     .sobreFrame{right:0!important;bottom:0!important}
   }
   @media(max-width:420px){
@@ -194,7 +193,7 @@
           <a href="#areas" data-i18n="hero_cta2" style="display:inline-flex;align-items:center;gap:10px;color:#e6c877;padding:16px 8px;font-size:14px;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid rgba(201,162,75,.4)"></a>
         </div>
       </div>
-      <div data-reveal style="position:relative;display:flex;justify-content:center;animation:floaty 7s ease-in-out infinite">
+      <div class="heroPortrait" data-reveal style="position:relative;display:flex;justify-content:center;animation:floaty 7s ease-in-out infinite">
         <div class="heroRingA" style="position:absolute;inset:-18px;border:1px dashed rgba(201,162,75,.4);border-radius:50%;animation:spinSlow 70s linear infinite"></div>
         <div class="heroRingB" style="position:absolute;inset:-34px;border:1px solid rgba(201,162,75,.14);border-radius:50%;animation:spinSlow 110s linear infinite reverse"></div>
         <div style="width:min(380px,80%);aspect-ratio:1;border-radius:50%;overflow:hidden;border:1px solid rgba(201,162,75,.45);box-shadow:0 40px 90px -30px rgba(0,0,0,.8),inset 0 0 60px rgba(0,0,0,.5)">
