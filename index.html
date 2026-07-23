@@ -28,6 +28,7 @@
   /* Header */
   .sitehdr{position:fixed;top:0;left:0;right:0;z-index:50;height:96px;transition:background .4s,box-shadow .4s,backdrop-filter .4s;background:linear-gradient(rgba(17,11,5,.55),transparent)}
   .sitehdr.scrolled{background:rgba(17,11,5,.9);backdrop-filter:blur(14px);box-shadow:0 1px 0 rgba(201,162,75,.16),0 18px 40px -30px rgba(0,0,0,.9)}
+  body.menu-open .sitehdr{background:rgba(17,11,5,.96)!important;backdrop-filter:blur(14px)}
   .navlink{position:relative;font-family:'Jost',sans-serif}
   .navlink::after{content:'';position:absolute;left:0;bottom:-7px;width:100%;height:1px;background:linear-gradient(90deg,#f6e4a1,#c9a24b);transform:scaleX(0);transform-origin:left;transition:transform .45s cubic-bezier(.2,.7,.2,1)}
   .navlink:hover::after{transform:scaleX(1)}
@@ -36,12 +37,33 @@
   .langbtn.active{color:#f6e4a1}
   .goldbtn{transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s,filter .35s;font-family:'Jost',sans-serif!important}
   .goldbtn:hover{transform:translateY(-3px);box-shadow:0 22px 52px -14px rgba(201,162,75,.85);filter:brightness(1.07)}
-  .menubtn{display:none}
+  .menubtn{display:none;position:relative}
+  .burger{position:relative;width:20px;height:14px;display:inline-block}
+  .burger span{position:absolute;left:0;top:0;width:100%;height:1.6px;background:#e6c877;border-radius:2px;transition:transform .35s cubic-bezier(.2,.7,.2,1),opacity .25s ease,top .35s cubic-bezier(.2,.7,.2,1)}
+  .burger span:nth-child(1){top:0}
+  .burger span:nth-child(2){top:6px}
+  .burger span:nth-child(3){top:12px}
+  .menubtn.open .burger span:nth-child(1){top:6px;transform:rotate(45deg)}
+  .menubtn.open .burger span:nth-child(2){opacity:0}
+  .menubtn.open .burger span:nth-child(3){top:6px;transform:rotate(-45deg)}
 
-  /* Mobile drawer */
-  .mdrawer-wrap{overflow:hidden;transition:max-height .4s ease,opacity .35s ease;background:rgba(15,10,5,.97);backdrop-filter:blur(14px);border-top:1px solid rgba(201,162,75,.14);max-height:0;opacity:0}
-  .mdrawer-wrap.open{max-height:360px;opacity:1}
-  .mdrawer a{padding:14px 4px;border-bottom:1px solid rgba(201,162,75,.14);font-family:'Cinzel',serif;letter-spacing:.1em;text-transform:uppercase;font-size:15px;color:#e9dfd0}
+  /* Mobile drawer — full-screen overlay below the fixed header */
+  body.menu-open{overflow:hidden}
+  .mdrawer-wrap{position:fixed;z-index:49;top:96px;left:0;right:0;bottom:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:rgba(13,9,4,.98);backdrop-filter:blur(18px);border-top:1px solid rgba(201,162,75,.14);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease}
+  .mdrawer-wrap.open{opacity:1;visibility:visible;pointer-events:auto}
+  .mdrawer a{padding:16px 4px;border-bottom:1px solid rgba(201,162,75,.14);font-family:'Cinzel',serif;letter-spacing:.1em;text-transform:uppercase;font-size:15px;color:#e9dfd0;min-height:44px;display:flex;align-items:center}
+  @media(max-width:520px){
+    .mdrawer-wrap{top:76px}
+  }
+  @media(max-width:1080px){
+    .mdrawer .langbtn{padding:10px 16px;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}
+    .hdrcta{min-height:44px}
+    .hdrwrap{padding:0 20px!important}
+    .navlinks{gap:14px!important}
+  }
+  @media(max-width:520px){
+    .hdrwrap{padding:0 16px!important}
+  }
 
   /* Area cards */
   .areacard{position:relative;overflow:hidden;padding:38px 32px;border:1px solid rgba(201,162,75,.16);border-radius:8px;background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(255,255,255,0));transition:transform .4s cubic-bezier(.2,.7,.2,1),border-color .4s,box-shadow .4s;display:flex;flex-direction:column;align-items:flex-start}
@@ -61,7 +83,6 @@
   @media(max-width:1080px){
     .navlinks .navlink,.navlinks .langsw{display:none!important}
     .menubtn{display:inline-flex}
-    .hdrwrap{padding:0 20px}
   }
   @media(max-width:520px){
     .hdr-cta-text{display:none}
@@ -86,9 +107,15 @@
     .areacard{padding:30px 24px!important}
     .faqitem{padding:20px 20px!important}
     h1[data-reveal]{letter-spacing:normal}
+    .heroRingA{inset:-10px!important}
+    .heroRingB{inset:-18px!important}
+    .sobreFrame{right:0!important;bottom:0!important}
   }
   @media(max-width:420px){
     .pillarsGrid{grid-template-columns:1fr!important}
+  }
+  @media(max-width:380px){
+    .aboutWatermark span[data-i18n]{font-size:11px!important;letter-spacing:.16em!important}
   }
 </style>
 </head>
@@ -113,29 +140,29 @@
           <span style="color:#6b5a3f">/</span>
           <button class="langbtn" data-lang="en">EN</button>
         </div>
-        <a href="#" data-wpp target="_blank" rel="noopener" class="goldbtn" style="display:inline-flex;align-items:center;gap:9px;background:linear-gradient(135deg,#f6e4a1,#c9a24b 55%,#9a7729);color:#1a1206;padding:11px 20px;border-radius:999px;font-size:13px;letter-spacing:.05em;text-transform:uppercase;font-weight:500;box-shadow:0 8px 26px -10px rgba(201,162,75,.6)">
+        <a href="#" data-wpp target="_blank" rel="noopener" class="goldbtn hdrcta" style="display:inline-flex;align-items:center;gap:9px;background:linear-gradient(135deg,#f6e4a1,#c9a24b 55%,#9a7729);color:#1a1206;padding:11px 20px;border-radius:999px;font-size:13px;letter-spacing:.05em;text-transform:uppercase;font-weight:500;box-shadow:0 8px 26px -10px rgba(201,162,75,.6)">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="#1a1206"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm5.8 14.06c-.24.68-1.42 1.32-1.95 1.36-.5.05-.98.24-3.3-.69-2.79-1.1-4.55-3.96-4.69-4.15-.14-.19-1.13-1.5-1.13-2.86 0-1.36.71-2.03.97-2.31.24-.26.53-.33.71-.33.18 0 .35 0 .5.01.16.01.38-.06.59.45.24.58.79 2 .86 2.14.07.14.12.31.02.5-.1.19-.14.31-.28.48-.14.16-.29.36-.42.48-.14.14-.28.29-.12.57.16.28.71 1.17 1.53 1.9 1.05.94 1.94 1.23 2.22 1.37.28.14.44.12.6-.07.16-.19.69-.81.87-1.09.18-.28.36-.23.61-.14.24.09 1.55.73 1.82.86.27.14.44.21.5.32.07.11.07.63-.17 1.31Z"/></svg>
           <span class="hdr-cta-text">WhatsApp</span>
         </a>
-        <button class="menubtn" id="menuBtn" aria-label="Menu" style="background:none;border:1px solid rgba(201,162,75,.4);border-radius:999px;width:44px;height:44px;align-items:center;justify-content:center;cursor:pointer;color:#e6c877;flex-shrink:0">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e6c877" stroke-width="1.6"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <button class="menubtn" id="menuBtn" aria-label="Abrir menu" aria-expanded="false" aria-controls="drawer" style="background:none;border:1px solid rgba(201,162,75,.4);border-radius:999px;width:44px;height:44px;align-items:center;justify-content:center;cursor:pointer;color:#e6c877;flex-shrink:0">
+          <span class="burger"><span></span><span></span><span></span></span>
         </button>
       </nav>
     </div>
-    <div class="mdrawer-wrap" id="drawer">
-      <div class="mdrawer" style="display:flex;flex-direction:column;padding:8px 24px 22px">
-        <a href="#sobre" data-i18n="nav_about" data-close></a>
-        <a href="#areas" data-i18n="nav_areas" data-close></a>
-        <a href="#faq" data-i18n="nav_faq" data-close></a>
-        <a href="#contato" data-i18n="nav_contact" data-close></a>
-        <div style="display:flex;align-items:center;gap:10px;padding-top:16px">
-          <button class="langbtn" data-lang="pt">PT</button>
-          <span style="color:#6b5a3f">/</span>
-          <button class="langbtn" data-lang="en">EN</button>
-        </div>
+  </header>
+  <div class="mdrawer-wrap" id="drawer">
+    <div class="mdrawer" style="display:flex;flex-direction:column;padding:8px 24px 22px">
+      <a href="#sobre" data-i18n="nav_about" data-close></a>
+      <a href="#areas" data-i18n="nav_areas" data-close></a>
+      <a href="#faq" data-i18n="nav_faq" data-close></a>
+      <a href="#contato" data-i18n="nav_contact" data-close></a>
+      <div style="display:flex;align-items:center;gap:14px;padding-top:16px">
+        <button class="langbtn" data-lang="pt">PT</button>
+        <span style="color:#6b5a3f">/</span>
+        <button class="langbtn" data-lang="en">EN</button>
       </div>
     </div>
-  </header>
+  </div>
 
   <!-- ===== HERO ===== -->
   <section id="top" style="position:relative;min-height:100vh;display:flex;align-items:center;overflow:hidden;background:radial-gradient(120% 90% at 78% 20%,#2c1d10 0%,#1a1008 42%,#100a05 100%)">
@@ -168,8 +195,8 @@
         </div>
       </div>
       <div data-reveal style="position:relative;display:flex;justify-content:center;animation:floaty 7s ease-in-out infinite">
-        <div style="position:absolute;inset:-18px;border:1px dashed rgba(201,162,75,.4);border-radius:50%;animation:spinSlow 70s linear infinite"></div>
-        <div style="position:absolute;inset:-34px;border:1px solid rgba(201,162,75,.14);border-radius:50%;animation:spinSlow 110s linear infinite reverse"></div>
+        <div class="heroRingA" style="position:absolute;inset:-18px;border:1px dashed rgba(201,162,75,.4);border-radius:50%;animation:spinSlow 70s linear infinite"></div>
+        <div class="heroRingB" style="position:absolute;inset:-34px;border:1px solid rgba(201,162,75,.14);border-radius:50%;animation:spinSlow 110s linear infinite reverse"></div>
         <div style="width:min(380px,80%);aspect-ratio:1;border-radius:50%;overflow:hidden;border:1px solid rgba(201,162,75,.45);box-shadow:0 40px 90px -30px rgba(0,0,0,.8),inset 0 0 60px rgba(0,0,0,.5)">
           <img src="./assets/logo-mark.jpeg" alt="Monograma Rocha e Campos" style="width:100%;height:100%;object-fit:cover;object-position:center">
         </div>
@@ -185,14 +212,14 @@
   <section id="sobre" class="sectionPad" style="position:relative;padding:120px 32px;background:linear-gradient(#100a05,#160e07)">
     <div class="sobreGrid" style="max-width:1240px;margin:0 auto;display:grid;grid-template-columns:.9fr 1.1fr;gap:64px;align-items:center">
       <div data-reveal style="position:relative">
-        <div style="position:absolute;top:20px;left:20px;right:-20px;bottom:-20px;border:1px solid rgba(201,162,75,.35);border-radius:6px"></div>
+        <div class="sobreFrame" style="position:absolute;top:20px;left:20px;right:-20px;bottom:-20px;border:1px solid rgba(201,162,75,.35);border-radius:6px"></div>
         <div style="position:relative;width:100%;aspect-ratio:4/5;border-radius:6px;overflow:hidden;box-shadow:0 40px 90px -34px rgba(0,0,0,.8);background:radial-gradient(120% 100% at 50% 0%,#241710,#130c06)">
           <img src="./assets/logo-mark.jpeg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 42%">
           <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,10,5,.05) 30%,rgba(16,10,5,.9) 82%)"></div>
           <div style="position:absolute;inset:16px;border:1px solid rgba(201,162,75,.35);border-radius:4px;pointer-events:none"></div>
-          <div style="position:absolute;left:0;right:0;bottom:40px;display:flex;flex-direction:column;align-items:center;gap:12px">
+          <div style="position:absolute;left:0;right:0;bottom:40px;padding:0 16px;display:flex;flex-direction:column;align-items:center;gap:12px">
             <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#e6c877" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M8 21h8"/><path d="M12 5 5 7"/><path d="m12 5 7 2"/><path d="M5 7 2.4 12.6a3.4 3.4 0 0 0 5.2 0Z"/><path d="M19 7l-2.6 5.6a3.4 3.4 0 0 0 5.2 0Z"/></svg>
-            <div style="display:flex;align-items:center;gap:14px">
+            <div class="aboutWatermark" style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 14px">
               <span data-i18n="about_w1" style="font-family:'Cinzel',serif;color:#e6c877;font-size:13px;letter-spacing:.3em;text-transform:uppercase"></span>
               <span style="width:4px;height:4px;border-radius:50%;background:#c9a24b"></span>
               <span data-i18n="about_w2" style="font-family:'Cinzel',serif;color:#e6c877;font-size:13px;letter-spacing:.3em;text-transform:uppercase"></span>
@@ -298,8 +325,15 @@
             </div>
           </div>
         </div>
-        <div data-reveal style="position:relative;min-height:440px;border-radius:6px;overflow:hidden;border:1px solid rgba(201,162,75,.28);box-shadow:0 40px 90px -34px rgba(0,0,0,.8)">
-          <iframe title="Mapa Rocha e Campos Advogados" src="https://www.google.com/maps?q=Rua%20Padre%20Benedito%20de%20Camargo%2C%20356%2C%20Penha%20de%20Fran%C3%A7a%2C%20S%C3%A3o%20Paulo%20-%20SP%2C%2003604-010&output=embed" style="position:absolute;inset:0;width:100%;height:100%;border:0;filter:grayscale(.3) contrast(1.05) brightness(.85)" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        <div id="mapBox" data-reveal style="position:relative;min-height:440px;border-radius:6px;overflow:hidden;border:1px solid rgba(201,162,75,.28);box-shadow:0 40px 90px -34px rgba(0,0,0,.8);background:#160e07">
+          <div id="mapFallback" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px;padding:32px">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#e6c877" stroke-width="1.4"><path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            <p data-i18n="map_consent_text" style="max-width:320px;font-size:14.5px;line-height:1.6;color:#b8a88f"></p>
+            <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center;align-items:center">
+              <button type="button" id="mapEnableBtn" class="goldbtn" data-i18n="map_consent_btn" style="background:linear-gradient(135deg,#f6e4a1,#c9a24b 55%,#9a7729);color:#1a1206;padding:11px 22px;border:none;border-radius:999px;font-family:'Jost',sans-serif;font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;font-weight:500;cursor:pointer"></button>
+              <a href="https://www.google.com/maps?q=Rua+Padre+Benedito+de+Camargo,+356,+Penha+de+Fran%C3%A7a,+S%C3%A3o+Paulo+-+SP,+03604-010" target="_blank" rel="noopener" data-i18n="map_consent_link" style="font-size:13px;text-decoration:underline;color:#c9b9a1"></a>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -322,6 +356,11 @@
       </div>
     </div>
     <p style="max-width:1240px;margin:26px auto 0;font-size:12px;color:#5f5137;text-align:center;letter-spacing:.05em">© <span id="year"></span> Rocha &amp; Campos Advogados · <span data-i18n="footer_rights"></span></p>
+    <p style="max-width:1240px;margin:10px auto 0;font-size:12px;color:#5f5137;text-align:center;letter-spacing:.05em">
+      <a href="./privacidade.html" data-i18n="footer_privacy" style="color:#8a7657;text-decoration:underline"></a>
+      <span style="margin:0 8px">·</span>
+      <button type="button" id="manageCookiesBtn" data-i18n="footer_manage_cookies" style="background:none;border:none;padding:0;cursor:pointer;font:inherit;color:#8a7657;text-decoration:underline"></button>
+    </p>
   </footer>
 
 </div>
@@ -358,6 +397,11 @@
       contact_hours_label:'Atendimento', contact_hours:'Segunda a sexta, das 9h às 18h · com hora marcada',
       footer_note:'Compromisso que gera confiança. Atuamos com dedicação para garantir seus direitos com excelência.',
       footer_rights:'Todos os direitos reservados.',
+      footer_privacy:'Política de Privacidade',
+      footer_manage_cookies:'Gerenciar cookies',
+      map_consent_text:'Para exibir o mapa, carregamos um recurso do Google que pode definir cookies próprios. Isso só acontece com o seu consentimento.',
+      map_consent_btn:'Ativar mapa',
+      map_consent_link:'Ver no Google Maps',
       wpp_msg:'Olá, gostaria de falar com o Rocha e Campos Advogados.'
     },
     en: {
@@ -383,6 +427,11 @@
       contact_hours_label:'Hours', contact_hours:'Monday to Friday, 9am to 6pm · by appointment',
       footer_note:'A commitment that builds trust. We work with dedication to secure your rights with excellence.',
       footer_rights:'All rights reserved.',
+      footer_privacy:'Privacy Policy',
+      footer_manage_cookies:'Manage cookies',
+      map_consent_text:'To display the map, we load a Google resource that may set its own cookies. This only happens with your consent.',
+      map_consent_btn:'Enable map',
+      map_consent_link:'View on Google Maps',
       wpp_msg:'Hello, I would like to speak with Rocha e Campos Advogados.'
     }
   };
@@ -526,10 +575,21 @@
 
   // ----- Mobile menu -----
   var drawer = document.getElementById('drawer');
-  document.getElementById('menuBtn').addEventListener('click', function(){ drawer.classList.toggle('open'); });
+  var menuBtn = document.getElementById('menuBtn');
+
+  function setMenu(open){
+    drawer.classList.toggle('open', open);
+    menuBtn.classList.toggle('open', open);
+    menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    document.body.classList.toggle('menu-open', open);
+  }
+  menuBtn.addEventListener('click', function(){ setMenu(!drawer.classList.contains('open')); });
   document.querySelectorAll('[data-close]').forEach(function(a){
-    a.addEventListener('click', function(){ drawer.classList.remove('open'); });
+    a.addEventListener('click', function(){ setMenu(false); });
   });
+  drawer.addEventListener('click', function(e){ if (e.target === drawer) setMenu(false); });
+  window.addEventListener('keydown', function(e){ if (e.key === 'Escape') setMenu(false); });
+  window.addEventListener('resize', function(){ if (window.innerWidth > 1080) setMenu(false); });
 
   // ----- Language switch -----
   document.querySelectorAll('.langbtn').forEach(function(b){
@@ -539,11 +599,48 @@
     });
   });
 
+  // ----- Map (consent-gated: only embeds Google Maps once non-essential cookies are accepted) -----
+  var MAP_SRC = 'https://www.google.com/maps?q=Rua%20Padre%20Benedito%20de%20Camargo%2C%20356%2C%20Penha%20de%20Fran%C3%A7a%2C%20S%C3%A3o%20Paulo%20-%20SP%2C%2003604-010&output=embed';
+  var mapBox = document.getElementById('mapBox');
+  var mapEnableBtn = document.getElementById('mapEnableBtn');
+
+  function loadMap(){
+    if (!mapBox || mapBox.querySelector('iframe')) return;
+    var iframe = document.createElement('iframe');
+    iframe.title = 'Mapa Rocha e Campos Advogados';
+    iframe.src = MAP_SRC;
+    iframe.loading = 'lazy';
+    iframe.referrerPolicy = 'no-referrer-when-downgrade';
+    iframe.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;filter:grayscale(.3) contrast(1.05) brightness(.85)';
+    mapBox.appendChild(iframe);
+    var fallback = document.getElementById('mapFallback');
+    if (fallback) fallback.style.display = 'none';
+  }
+
+  if (mapEnableBtn){
+    mapEnableBtn.addEventListener('click', function(){
+      if (window.RC_CONSENT) window.RC_CONSENT.set('all');
+      loadMap();
+    });
+  }
+  window.addEventListener('rc:cookie-consent', function(e){
+    if (e.detail && e.detail.status === 'all') loadMap();
+  });
+
+  // ----- Manage cookies (footer link reopens the consent bar) -----
+  var manageCookiesBtn = document.getElementById('manageCookiesBtn');
+  if (manageCookiesBtn){
+    manageCookiesBtn.addEventListener('click', function(){
+      if (window.RC_CONSENT) window.RC_CONSENT.openPreferences();
+    });
+  }
+
   // ----- Init -----
   document.getElementById('year').textContent = new Date().getFullYear();
   renderAll();
   onScroll();
 })();
 </script>
+<script src="./assets/cookie-consent.js"></script>
 </body>
 </html>
